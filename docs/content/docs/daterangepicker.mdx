@@ -52,12 +52,12 @@ Two time-selection fields appear below the calendar — one for the start and on
 ### Whole-day ranges
 
 ```tsx
-<DateRangePicker showTime={{ format: 'HH:mm:ss' }} fullDay />
+<DateRangePicker showTime={{ format: 'HH:mm:ss' }} />
 ```
 
-With `fullDay`, choosing dates in the calendar defaults the start to `00:00:00.000` and the end to `23:59:59.999` in local time. This also applies when you choose the same date twice. Explicit times from the input, the time controls, or an existing value are preserved. Both time formats keep the full millisecond precision of the default boundaries in `onChange`.
+With `showTime` enabled, choosing dates in the calendar defaults the start to `00:00:00.000` and the end to `23:59:59.999` in local time. This also applies when you choose the same date twice. Explicit times from the input, the time controls, or an existing value are preserved. Both time formats keep the full millisecond precision of the default boundaries in `onChange`.
 
-`fullDay` defaults to `false` and requires `showTime`. It also works with `RHFDateRangePicker`.
+Pass `fullDay={false}` to keep the 2.x defaults. In that mode, a calendar selection uses the current time for an empty boundary. The same option is available in `RHFDateRangePicker`.
 
 ### TimePicker variants
 
@@ -131,7 +131,7 @@ The same as [DatePicker](/en/docs/datepicker), plus:
 | `defaultValue`   | `DateRange`                               | —              | Initial range             |
 | `onChange`       | `(range: DateRange \| undefined) => void` | —              | Callback                  |
 | `calendarLayout` | `'horizontal' \| 'vertical'`              | `'horizontal'` | Layout of the two months  |
-| `fullDay`        | `boolean`                                 | `false`        | Default to local day boundaries when selecting dates with `showTime` |
+| `fullDay`        | `boolean`                                 | `true`         | Default to local day boundaries when selecting dates with `showTime` |
 
 `DateRange` is imported from the main entry point:
 

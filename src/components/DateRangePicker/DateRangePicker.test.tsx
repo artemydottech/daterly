@@ -8,19 +8,16 @@ function Controlled({
   initial,
   onChangeSpy,
   showTime,
-  fullDay,
 }: {
   initial: DateRange | undefined
   onChangeSpy?: (r: DateRange | undefined) => void
   showTime?: { format: 'HH:mm' | 'HH:mm:ss' }
-  fullDay?: boolean
 }) {
   const [v, setV] = useState<DateRange | undefined>(initial)
   return (
     <DateRangePicker
       value={v}
       showTime={showTime}
-      fullDay={fullDay}
       onChange={(r) => {
         setV(r)
         onChangeSpy?.(r)
@@ -230,7 +227,7 @@ describe('DateRangePicker', () => {
   })
 
   describe('showTime', () => {
-    it('uses the entire local day when the same date is selected twice with fullDay', async () => {
+    it('uses the entire local day by default when the same date is selected twice', async () => {
       const user = userEvent.setup()
       const onChange = vi.fn()
       render(
@@ -238,7 +235,6 @@ describe('DateRangePicker', () => {
           fromDate={new Date(2026, 11, 1)}
           toDate={new Date(2026, 11, 31)}
           showTime={{ format: 'HH:mm:ss' }}
-          fullDay
           onChange={onChange}
         />,
       )
@@ -256,6 +252,27 @@ describe('DateRangePicker', () => {
       })
     })
 
+    it('defaults to the current time when fullDay is false', async () => {
+      vi.setSystemTime(new Date(2026, 11, 5, 10, 30, 50))
+      try {
+        const user = userEvent.setup()
+        const onChange = vi.fn()
+        render(<DateRangePicker showTime fullDay={false} onChange={onChange} />)
+
+        await user.click(screen.getByRole('combobox'))
+        const day = screen.getByRole('button', { name: /\b2 декабря 2026/ })
+        await user.click(day)
+        await user.click(day)
+
+        expect(onChange).toHaveBeenLastCalledWith({
+          from: new Date(2026, 11, 2, 10, 30, 50),
+          to: new Date(2026, 11, 2, 10, 30, 50),
+        })
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
     it('keeps a typed start time and defaults the unedited end when selecting backwards', async () => {
       const user = userEvent.setup()
       const onChangeSpy = vi.fn()
@@ -263,7 +280,6 @@ describe('DateRangePicker', () => {
         <Controlled
           initial={{ from: new Date(2026, 11, 1), to: undefined }}
           showTime={{ format: 'HH:mm' }}
-          fullDay
           onChangeSpy={onChangeSpy}
         />,
       )
@@ -290,7 +306,6 @@ describe('DateRangePicker', () => {
         <DateRangePicker
           defaultValue={{ from: new Date(2026, 11, 1) }}
           showTime
-          fullDay
           onChange={onChange}
         />,
       )

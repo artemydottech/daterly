@@ -1,6 +1,6 @@
 {
   "name": "daterly",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "type": "module",
   "description": "React date and time picker with input masking, ranges, and optional react-hook-form integration.",
   "keywords": [

@@ -2,6 +2,14 @@
 
 **English** | [Русский](CHANGELOG.ru.md)
 
+## 3.0.0
+
+### Major Changes
+
+- Default calendar selections with `showTime` to local day boundaries in `DateRangePicker` and `RHFDateRangePicker`. A single day now spans `00:00:00.000` through `23:59:59.999`. Explicitly set times are preserved.
+
+  **Migration**. Pass `fullDay={false}` to keep the 2.x time defaults when selecting dates in the calendar.
+
 ## 2.3.0
 
 ### Minor Changes

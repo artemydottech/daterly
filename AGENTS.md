@@ -69,7 +69,7 @@ import { Calendar } from 'daterly'
 | `usePortal` | `boolean` | `false` | render popover in a portal |
 | `renderInput` / `customTrigger` | render fns | — | full input/trigger override |
 
-`DateRangePicker` — same core props, plus `calendarLayout?: 'vertical' | 'horizontal'` (default `'horizontal'`) and `fullDay?: boolean` (default `false`). With `showTime fullDay`, calendar selection defaults to local start and end of day while preserving explicit times. The mask covers two dates (`dd.MM.yyyy — dd.MM.yyyy`). The first click sets the anchor and the second confirms the range. With `showTime`, OK closes the popover.
+`DateRangePicker` — same core props, plus `calendarLayout?: 'vertical' | 'horizontal'` (default `'horizontal'`) and `fullDay?: boolean` (default `true`). With `showTime`, calendar selection defaults to local start and end of day while preserving explicit times. Pass `fullDay={false}` for the 2.x time defaults. The mask covers two dates (`dd.MM.yyyy — dd.MM.yyyy`). The first click sets the anchor and the second confirms the range. With `showTime`, OK closes the popover.
 
 ## Locale & format
 

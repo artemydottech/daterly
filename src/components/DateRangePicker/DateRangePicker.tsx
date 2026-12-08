@@ -62,7 +62,7 @@ export interface DateRangePickerProps {
   size?: DateRangePickerSize;
   calendarLayout?: DateRangePickerCalendarLayout;
   showTime?: DatePickerShowTime;
-  /** Default calendar selections to local day boundaries when showTime is enabled. */
+  /** Use local day boundaries for calendar selections with showTime. Defaults to true. */
   fullDay?: boolean;
   timePickerType?: DatePickerTimePickerType;
   icon?: ReactNode | false;
@@ -89,7 +89,7 @@ export function DateRangePicker({
   size = 'm',
   calendarLayout = 'horizontal',
   showTime,
-  fullDay = false,
+  fullDay = true,
   timePickerType = 'input',
   icon,
   iconPosition = 'end',
@@ -565,6 +565,23 @@ export function DateRangePicker({
         )}
       </div>
       {open && (() => {
+        const calendar = (
+          <Calendar
+            mode="range"
+            selected={calendarSelected}
+            month={month}
+            onMonthChange={setMonth}
+            onSelect={() => {}}
+            onDayClick={handleDayClick}
+            onDayMouseEnter={handleDayMouseEnter}
+            onDayMouseLeave={() => setHoveredDate(undefined)}
+            startMonth={fromDay}
+            endMonth={toDay}
+            disabled={disabledDays.length ? disabledDays : undefined}
+            numberOfMonths={2}
+            locale={locale}
+          />
+        );
         const popover = (
           <div
             ref={popoverRef}
@@ -593,21 +610,7 @@ export function DateRangePicker({
               <>
                 <div className="daterly__popover-body">
                   <div className="daterly__popover-calendar">
-                    <Calendar
-                      mode="range"
-                      selected={calendarSelected}
-                      month={month}
-                      onMonthChange={setMonth}
-                      onSelect={() => {}}
-                      onDayClick={handleDayClick}
-                      onDayMouseEnter={handleDayMouseEnter}
-                      onDayMouseLeave={() => setHoveredDate(undefined)}
-                      startMonth={fromDay}
-                      endMonth={toDay}
-                      disabled={disabledDays.length ? disabledDays : undefined}
-                      numberOfMonths={2}
-                      locale={locale}
-                    />
+                    {calendar}
                   </div>
                 </div>
                 <div className="daterly__time-row">
@@ -642,21 +645,7 @@ export function DateRangePicker({
             ) : (
               <>
                 <div className="daterly__popover-calendar">
-                  <Calendar
-                    mode="range"
-                    selected={calendarSelected}
-                    month={month}
-                    onMonthChange={setMonth}
-                    onSelect={() => {}}
-                    onDayClick={handleDayClick}
-                    onDayMouseEnter={handleDayMouseEnter}
-                    onDayMouseLeave={() => setHoveredDate(undefined)}
-                    startMonth={fromDay}
-                    endMonth={toDay}
-                    disabled={disabledDays.length ? disabledDays : undefined}
-                    numberOfMonths={2}
-                    locale={locale}
-                  />
+                  {calendar}
                 </div>
                 <div className="daterly__popover-footer daterly__popover-footer--time">
                   <label className="daterly__time-field">
@@ -687,23 +676,7 @@ export function DateRangePicker({
                 </div>
               </>
             )
-          ) : (
-            <Calendar
-              mode="range"
-              selected={calendarSelected}
-              month={month}
-              onMonthChange={setMonth}
-              onSelect={() => {}}
-              onDayClick={handleDayClick}
-              onDayMouseEnter={handleDayMouseEnter}
-              onDayMouseLeave={() => setHoveredDate(undefined)}
-              startMonth={fromDay}
-              endMonth={toDay}
-              disabled={disabledDays.length ? disabledDays : undefined}
-              numberOfMonths={2}
-              locale={locale}
-            />
-          )}
+          ) : calendar}
           </div>
         );
         return usePortal
