@@ -30,7 +30,7 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /daterly
       - name: Add .nojekyll
         run: touch docs/out/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/out
 
@@ -41,5 +41,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deploy
