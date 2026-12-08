@@ -2,6 +2,12 @@
 
 **English** | [Русский](CHANGELOG.ru.md)
 
+## 3.0.1
+
+### Patch Changes
+
+- Use local day boundaries when preserving the previous times would put a calendar-selected range's end before its start.
+
 ## 3.0.0
 
 ### Major Changes

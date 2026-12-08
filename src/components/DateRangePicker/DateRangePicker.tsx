@@ -281,6 +281,11 @@ export function DateRangePicker({
           from: draftFromTime ? undefined : from,
           to: manualTo ? undefined : to,
         };
+        if (from > to) {
+          from = withRangeTime(fromDay, 'from');
+          to = withRangeTime(toDay, 'to');
+          automaticTimeRef.current = { from, to };
+        }
         setDraftFromTime(undefined);
         setDraftToTime(undefined);
       } else {

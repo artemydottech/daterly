@@ -252,6 +252,29 @@ describe('DateRangePicker', () => {
       })
     })
 
+    it('uses local day boundaries when saved times would reverse a calendar range', async () => {
+      const user = userEvent.setup()
+      const onChangeSpy = vi.fn()
+      render(
+        <Controlled
+          initial={{ from: new Date(2026, 11, 1, 20), to: new Date(2026, 11, 2, 8) }}
+          showTime={{ format: 'HH:mm:ss' }}
+          onChangeSpy={onChangeSpy}
+        />,
+      )
+
+      await user.click(screen.getByRole('combobox'))
+      const day = screen.getByRole('button', { name: /\b1 декабря 2026/ })
+      await user.click(day)
+      act(() => day.focus())
+      await user.keyboard('{Enter}')
+
+      expect(onChangeSpy).toHaveBeenLastCalledWith({
+        from: new Date(2026, 11, 1),
+        to: new Date(2026, 11, 1, 23, 59, 59, 999),
+      })
+    })
+
     it('defaults to the current time when fullDay is false', async () => {
       vi.setSystemTime(new Date(2026, 11, 5, 10, 30, 50))
       try {
