@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { isValid, startOfDay } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
 import { ru, type Locale } from 'date-fns/locale';
 import type { DateRange } from 'react-day-picker';
 import type {
@@ -27,9 +27,11 @@ import {
   applyRangeMask,
   formatRange,
   getRangeCursorPos,
+  matchesTime,
   parseDate,
   resolveShowSeconds,
   toDateOnly,
+  withRangeTime,
 } from '../../utils/range-mask';
 import { DEFAULT_DATE_FORMAT, resolveTimeFormat } from '../../utils/date-mask';
 import { buildFormatSchema } from '../../utils/format-schema';
@@ -60,6 +62,8 @@ export interface DateRangePickerProps {
   size?: DateRangePickerSize;
   calendarLayout?: DateRangePickerCalendarLayout;
   showTime?: DatePickerShowTime;
+  /** Default calendar selections to local day boundaries when showTime is enabled. */
+  fullDay?: boolean;
   timePickerType?: DatePickerTimePickerType;
   icon?: ReactNode | false;
   iconPosition?: 'start' | 'end';
@@ -85,6 +89,7 @@ export function DateRangePicker({
   size = 'm',
   calendarLayout = 'horizontal',
   showTime,
+  fullDay = false,
   timePickerType = 'input',
   icon,
   iconPosition = 'end',
@@ -116,6 +121,7 @@ export function DateRangePicker({
 
   const isControlled = valueProp !== undefined;
   const showSeconds = resolveShowSeconds(showTime);
+  const useDayBoundaries = Boolean(showTime && fullDay);
 
   const fromDay = fromConstraint ? startOfDay(fromConstraint) : undefined;
   const toDay = toConstraint ? startOfDay(toConstraint) : undefined;
@@ -161,25 +167,30 @@ export function DateRangePicker({
   const confirmedTo = isControlled ? value?.to : internalTo;
   const filled = inputValue.length > 0;
 
-  const [draftFromTime, setDraftFromTime] = useState<Date>(() => new Date());
-  const [draftToTime, setDraftToTime] = useState<Date>(() => new Date());
+  const [draftFromTime, setDraftFromTime] = useState<Date>();
+  const [draftToTime, setDraftToTime] = useState<Date>();
+  // Recompute automatic boundaries when moving to another day, including DST changes.
+  const automaticTimeRef = useRef<DateRange>({ from: undefined, to: undefined });
 
   useEffect(() => {
     if (!open) return;
-    const now = new Date();
-    if (!confirmedFrom || !isValid(confirmedFrom)) setDraftFromTime(now);
-    if (!confirmedTo || !isValid(confirmedTo)) setDraftToTime(now);
+    const now = useDayBoundaries ? undefined : new Date();
+    if (!confirmedFrom) setDraftFromTime(now);
+    if (!confirmedTo) setDraftToTime(now);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, useDayBoundaries]);
 
   const [month, setMonth] = useState<Date>(() => {
     const init = confirmedFrom ?? confirmedTo;
-    return init && isValid(init) ? init : new Date();
+    return init ?? new Date();
   });
   const monthAnchor = confirmedFrom ?? confirmedTo;
   useEffect(() => {
-    if (monthAnchor && isValid(monthAnchor)) setMonth(monthAnchor);
+    if (monthAnchor) setMonth(monthAnchor);
   }, [monthAnchor?.getFullYear(), monthAnchor?.getMonth()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fromTime = confirmedFrom ?? draftFromTime ?? withRangeTime(month, 'from');
+  const toTime = confirmedTo ?? draftToTime ?? withRangeTime(month, 'to');
 
   const close = useCallback(() => {
     setOpen(false);
@@ -193,13 +204,19 @@ export function DateRangePicker({
     if (valueProp !== undefined) wasControlledRef.current = true;
     const newFrom = value?.from;
     const newTo = value?.to;
-    const fromTime = newFrom?.getTime() ?? null;
-    const toTime = newTo?.getTime() ?? null;
-    const lastFromTime = lastEmittedFromRef.current?.getTime() ?? null;
-    const lastToTime = lastEmittedToRef.current?.getTime() ?? null;
-    if (fromTime === lastFromTime && toTime === lastToTime) return;
+    const fromChanged = newFrom?.getTime() !== lastEmittedFromRef.current?.getTime();
+    const toChanged = newTo?.getTime() !== lastEmittedToRef.current?.getTime();
+    if (!fromChanged && !toChanged) return;
     if (!wasControlledRef.current && valueProp === undefined) return;
 
+    if (fromChanged) {
+      automaticTimeRef.current.from = undefined;
+      if (useDayBoundaries) setDraftFromTime(undefined);
+    }
+    if (toChanged) {
+      automaticTimeRef.current.to = undefined;
+      if (useDayBoundaries) setDraftToTime(undefined);
+    }
     setInputValue(formatRange(newFrom, newTo, schema));
     setInputInvalid(false);
     if (!isControlled) {
@@ -220,21 +237,29 @@ export function DateRangePicker({
       : { from: anchorDate, to: undefined }
     : { from: confirmedFrom, to: confirmedTo };
 
+  function getManualTime(edge: 'from' | 'to', selected?: Date) {
+    return selected?.getTime() === automaticTimeRef.current[edge]?.getTime()
+      ? undefined
+      : selected;
+  }
+
   function handleDayClick(day: Date) {
     if (isDayDisabled(day, disabledDays)) return;
     if (!anchorDate) {
-      const fromBase = confirmedFrom ?? draftFromTime;
+      const manualFrom = useDayBoundaries
+        ? getManualTime('from', confirmedFrom) ?? draftFromTime
+        : undefined;
       const from = showTime
-        ? new Date(
-            day.getFullYear(),
-            day.getMonth(),
-            day.getDate(),
-            fromBase.getHours(),
-            fromBase.getMinutes(),
-            fromBase.getSeconds(),
-          )
+        ? useDayBoundaries
+          ? withRangeTime(day, 'from', manualFrom)
+          : withRangeTime(day, 'from', fromTime, 0)
         : toDateOnly(day);
-      setAnchorDate(from);
+      if (useDayBoundaries) {
+        setDraftFromTime(manualFrom);
+        setDraftToTime(getManualTime('to', confirmedTo) ?? draftToTime);
+        automaticTimeRef.current.from = manualFrom ? undefined : from;
+      }
+      setAnchorDate(useDayBoundaries ? day : from);
       if (!isControlled) {
         setInternalFrom(from);
         setInternalTo(undefined);
@@ -245,22 +270,24 @@ export function DateRangePicker({
       lastEmittedToRef.current = undefined;
       onChange?.({ from, to: undefined });
     } else {
-      const toBase = confirmedTo ?? draftToTime;
-      let from = anchorDate,
-        to = showTime
-          ? new Date(
-              day.getFullYear(),
-              day.getMonth(),
-              day.getDate(),
-              toBase.getHours(),
-              toBase.getMinutes(),
-              toBase.getSeconds(),
-            )
+      let from: Date;
+      let to: Date;
+      if (useDayBoundaries) {
+        const [fromDay, toDay] = day < anchorDate ? [day, anchorDate] : [anchorDate, day];
+        const manualTo = getManualTime('to', confirmedTo) ?? draftToTime;
+        from = withRangeTime(fromDay, 'from', draftFromTime);
+        to = withRangeTime(toDay, 'to', manualTo);
+        automaticTimeRef.current = {
+          from: draftFromTime ? undefined : from,
+          to: manualTo ? undefined : to,
+        };
+        setDraftFromTime(undefined);
+        setDraftToTime(undefined);
+      } else {
+        const end = showTime
+          ? withRangeTime(day, 'to', toTime, 0)
           : toDateOnly(day);
-      if (day < anchorDate) {
-        const tmp = from;
-        from = to;
-        to = tmp;
+        [from, to] = day < anchorDate ? [end, anchorDate] : [anchorDate, end];
       }
       if (!isControlled) {
         setInternalFrom(from);
@@ -281,7 +308,8 @@ export function DateRangePicker({
   }
 
   function handleFromTimeChange(h: number, m: number, s: number) {
-    const base = confirmedFrom ?? draftFromTime;
+    const base = fromTime;
+    if (useDayBoundaries && matchesTime(base, h, m, s, showSeconds)) return;
     const newDate = new Date(
       base.getFullYear(),
       base.getMonth(),
@@ -290,18 +318,19 @@ export function DateRangePicker({
       m,
       s,
     );
+    if (!confirmedFrom || (useDayBoundaries && anchorDate)) setDraftFromTime(newDate);
     if (confirmedFrom) {
+      automaticTimeRef.current.from = undefined;
       if (!isControlled) setInternalFrom(newDate);
       setInputValue(formatRange(newDate, confirmedTo, schema));
       lastEmittedFromRef.current = newDate;
       onChange?.({ from: newDate, to: confirmedTo });
-    } else {
-      setDraftFromTime(newDate);
     }
   }
 
   function handleToTimeChange(h: number, m: number, s: number) {
-    const base = confirmedTo ?? draftToTime;
+    const base = toTime;
+    if (useDayBoundaries && matchesTime(base, h, m, s, showSeconds)) return;
     const newDate = new Date(
       base.getFullYear(),
       base.getMonth(),
@@ -311,6 +340,7 @@ export function DateRangePicker({
       s,
     );
     if (confirmedTo) {
+      automaticTimeRef.current.to = undefined;
       if (!isControlled) setInternalTo(newDate);
       setInputValue(formatRange(confirmedFrom, newDate, schema));
       lastEmittedToRef.current = newDate;
@@ -332,16 +362,18 @@ export function DateRangePicker({
     const toDigits = digits.slice(maxDigits);
     const fromComplete = fromDigits.length === maxDigits;
     const toComplete = toDigits.length === maxDigits;
-    const rawFrom = fromComplete
-      ? parseDate(applyDateMask(fromDigits, schema), schema)
-      : undefined;
-    const rawTo = toComplete
-      ? parseDate(applyDateMask(toDigits, schema), schema)
-      : undefined;
+    const rawFrom = fromComplete ? parseEndpoint(fromDigits, confirmedFrom) : undefined;
+    const rawTo = toComplete ? parseEndpoint(toDigits, confirmedTo) : undefined;
     const parsedFrom =
       rawFrom && isDayDisabled(rawFrom, disabledDays) ? undefined : rawFrom;
     const parsedTo =
       rawTo && isDayDisabled(rawTo, disabledDays) ? undefined : rawTo;
+    if (useDayBoundaries) {
+      if (parsedFrom !== confirmedFrom) automaticTimeRef.current.from = undefined;
+      if (parsedTo !== confirmedTo) automaticTimeRef.current.to = undefined;
+      setDraftFromTime(undefined);
+      setDraftToTime(undefined);
+    }
     setInputInvalid((fromComplete && !parsedFrom) || (toComplete && !parsedTo));
 
     if (!isControlled) {
@@ -353,6 +385,14 @@ export function DateRangePicker({
     onChange?.({ from: parsedFrom, to: parsedTo });
 
     return masked;
+  }
+
+  function parseEndpoint(digits: string, confirmed?: Date) {
+    const masked = applyDateMask(digits, schema);
+    if (useDayBoundaries && confirmed && format(confirmed, schema.format) === masked) {
+      return confirmed;
+    }
+    return parseDate(masked, schema);
   }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -439,6 +479,11 @@ export function DateRangePicker({
     }
     lastEmittedFromRef.current = undefined;
     lastEmittedToRef.current = undefined;
+    automaticTimeRef.current = { from: undefined, to: undefined };
+    if (useDayBoundaries) {
+      setDraftFromTime(undefined);
+      setDraftToTime(undefined);
+    }
     onChange?.(undefined);
     inputRef.current?.focus();
   }
@@ -569,11 +614,7 @@ export function DateRangePicker({
                   <div className="daterly__time-col">
                     <span className="daterly__time-label">Начало</span>
                     <TimePanel
-                      value={
-                        confirmedFrom && isValid(confirmedFrom)
-                          ? confirmedFrom
-                          : draftFromTime
-                      }
+                      value={fromTime}
                       showSeconds={showSeconds}
                       onChange={handleFromTimeChange}
                     />
@@ -582,11 +623,7 @@ export function DateRangePicker({
                   <div className="daterly__time-col">
                     <span className="daterly__time-label">Конец</span>
                     <TimePanel
-                      value={
-                        confirmedTo && isValid(confirmedTo)
-                          ? confirmedTo
-                          : draftToTime
-                      }
+                      value={toTime}
                       showSeconds={showSeconds}
                       onChange={handleToTimeChange}
                     />
@@ -625,11 +662,7 @@ export function DateRangePicker({
                   <label className="daterly__time-field">
                     <span className="daterly__time-field-label">Начало</span>
                     <TimeInput
-                      value={
-                        confirmedFrom && isValid(confirmedFrom)
-                          ? confirmedFrom
-                          : draftFromTime
-                      }
+                      value={fromTime}
                       showSeconds={showSeconds}
                       onChange={handleFromTimeChange}
                       ariaLabel="Время начала"
@@ -638,11 +671,7 @@ export function DateRangePicker({
                   <label className="daterly__time-field">
                     <span className="daterly__time-field-label">Конец</span>
                     <TimeInput
-                      value={
-                        confirmedTo && isValid(confirmedTo)
-                          ? confirmedTo
-                          : draftToTime
-                      }
+                      value={toTime}
                       showSeconds={showSeconds}
                       onChange={handleToTimeChange}
                       ariaLabel="Время конца"

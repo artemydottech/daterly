@@ -54,6 +54,8 @@ tech(#<issue>): update bilingual documentation
 
 Releases are managed by the maintainer. If your PR warrants a version bump, describe the nature of the change in the PR body — the maintainer will create the changeset.
 
+Run `npm run release` from the clean release commit after CI passes on `main`. The command publishes to npm, pushes the version tag, and creates the bilingual GitHub Release. It uses npm authentication and a GitHub credential with write access from Git, `GH_TOKEN`, or `GITHUB_TOKEN`.
+
 ### Documentation languages
 
 English is the primary language. Keep the English and Russian versions in separate files, with links between them:

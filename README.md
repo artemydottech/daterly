@@ -84,6 +84,8 @@ const [range, setRange] = useState<DateRange | undefined>();
 />;
 ```
 
+For filters covering whole days, use `<DateRangePicker showTime fullDay />`. Calendar selections default to `00:00:00.000` and `23:59:59.999` in local time. The picker preserves explicitly set times.
+
 ### Locales and formats
 
 Defaults: `locale = ru`, `dateFormat = 'dd.MM.yyyy'`. Import any `date-fns` locale individually; the mask and placeholder update automatically.

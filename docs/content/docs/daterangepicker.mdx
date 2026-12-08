@@ -49,6 +49,16 @@ If you click a date _earlier_ than the anchor, it automatically becomes the star
 
 Two time-selection fields appear below the calendar — one for the start and one for the end of the range. In this mode the popover does not close automatically; it is closed with the OK button.
 
+### Whole-day ranges
+
+```tsx
+<DateRangePicker showTime={{ format: 'HH:mm:ss' }} fullDay />
+```
+
+With `fullDay`, choosing dates in the calendar defaults the start to `00:00:00.000` and the end to `23:59:59.999` in local time. This also applies when you choose the same date twice. Explicit times from the input, the time controls, or an existing value are preserved. Both time formats keep the full millisecond precision of the default boundaries in `onChange`.
+
+`fullDay` defaults to `false` and requires `showTime`. It also works with `RHFDateRangePicker`.
+
 ### TimePicker variants
 
 The `timePickerType` prop controls the appearance of the time selection. The default is `'input'`.
@@ -121,6 +131,7 @@ The same as [DatePicker](/en/docs/datepicker), plus:
 | `defaultValue`   | `DateRange`                               | —              | Initial range             |
 | `onChange`       | `(range: DateRange \| undefined) => void` | —              | Callback                  |
 | `calendarLayout` | `'horizontal' \| 'vertical'`              | `'horizontal'` | Layout of the two months  |
+| `fullDay`        | `boolean`                                 | `false`        | Default to local day boundaries when selecting dates with `showTime` |
 
 `DateRange` is imported from the main entry point:
 

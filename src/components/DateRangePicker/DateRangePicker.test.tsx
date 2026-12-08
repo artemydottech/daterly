@@ -8,16 +8,19 @@ function Controlled({
   initial,
   onChangeSpy,
   showTime,
+  fullDay,
 }: {
   initial: DateRange | undefined
   onChangeSpy?: (r: DateRange | undefined) => void
   showTime?: { format: 'HH:mm' | 'HH:mm:ss' }
+  fullDay?: boolean
 }) {
   const [v, setV] = useState<DateRange | undefined>(initial)
   return (
     <DateRangePicker
       value={v}
       showTime={showTime}
+      fullDay={fullDay}
       onChange={(r) => {
         setV(r)
         onChangeSpy?.(r)
@@ -227,6 +230,81 @@ describe('DateRangePicker', () => {
   })
 
   describe('showTime', () => {
+    it('uses the entire local day when the same date is selected twice with fullDay', async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      render(
+        <DateRangePicker
+          fromDate={new Date(2026, 11, 1)}
+          toDate={new Date(2026, 11, 31)}
+          showTime={{ format: 'HH:mm:ss' }}
+          fullDay
+          onChange={onChange}
+        />,
+      )
+      await user.click(screen.getByRole('combobox'))
+      const day = screen.getByRole('button', { name: /\b2 декабря 2026/ })
+      await user.click(day)
+      expect(onChange).toHaveBeenLastCalledWith({
+        from: new Date(2026, 11, 2),
+        to: undefined,
+      })
+      await user.click(day)
+      expect(onChange).toHaveBeenLastCalledWith({
+        from: new Date(2026, 11, 2),
+        to: new Date(2026, 11, 2, 23, 59, 59, 999),
+      })
+    })
+
+    it('keeps a typed start time and defaults the unedited end when selecting backwards', async () => {
+      const user = userEvent.setup()
+      const onChangeSpy = vi.fn()
+      render(
+        <Controlled
+          initial={{ from: new Date(2026, 11, 1), to: undefined }}
+          showTime={{ format: 'HH:mm' }}
+          fullDay
+          onChangeSpy={onChangeSpy}
+        />,
+      )
+      await user.click(screen.getByRole('combobox'))
+      await user.click(screen.getByRole('button', { name: /\b5 декабря 2026/ }))
+      await user.type(screen.getByLabelText('Время начала'), '1234')
+      await user.click(screen.getByRole('button', { name: /\b2 декабря 2026/ }))
+      expect(onChangeSpy).toHaveBeenLastCalledWith({
+        from: new Date(2026, 11, 2, 12, 34),
+        to: new Date(2026, 11, 5, 23, 59, 59, 999),
+      })
+      await user.click(screen.getByLabelText('Время конца'))
+      await user.click(screen.getByRole('button', { name: 'OK' }))
+      expect(onChangeSpy).toHaveBeenLastCalledWith({
+        from: new Date(2026, 11, 2, 12, 34),
+        to: new Date(2026, 11, 5, 23, 59, 59, 999),
+      })
+    })
+
+    it('keeps a custom end entered before any dates are selected', async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      render(
+        <DateRangePicker
+          defaultValue={{ from: new Date(2026, 11, 1) }}
+          showTime
+          fullDay
+          onChange={onChange}
+        />,
+      )
+      await user.click(screen.getByRole('combobox'))
+      await user.type(screen.getByLabelText('Время конца'), '164503')
+      const day = screen.getByRole('button', { name: /\b2 декабря 2026/ })
+      await user.click(day)
+      await user.click(day)
+      expect(onChange).toHaveBeenLastCalledWith({
+        from: new Date(2026, 11, 2),
+        to: new Date(2026, 11, 2, 16, 45, 3),
+      })
+    })
+
     it('renders TimePanel for both ends when showTime is set', async () => {
       const user = userEvent.setup()
       render(

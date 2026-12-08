@@ -2,6 +2,12 @@
 
 **English** | [Русский](CHANGELOG.ru.md)
 
+## 2.3.0
+
+### Minor Changes
+
+- Add the opt-in `fullDay` prop to `DateRangePicker` and `RHFDateRangePicker` for issue [#6](https://github.com/artemydottech/daterly/issues/6). With `showTime` enabled, calendar selections default to `00:00:00.000` for the start and `23:59:59.999` for the end in local time. Explicit times are preserved. Add `fullDay` to existing pickers where the range should cover whole days.
+
 ## 2.2.1
 
 ### Patch Changes

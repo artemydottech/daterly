@@ -1,4 +1,4 @@
-import { format, isValid, parse } from 'date-fns'
+import { endOfDay, format, isValid, parse, startOfDay } from 'date-fns'
 import type { DatePickerShowTime } from '../components/DatePicker/DatePicker'
 import { applySchemaMask, type FormatSchema } from './format-schema'
 
@@ -29,6 +29,26 @@ export function getRangeCursorPos(masked: string, digitCount: number): number {
 
 export function toDateOnly(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0)
+}
+
+export function withRangeTime(
+  day: Date,
+  edge: 'from' | 'to',
+  time?: Date,
+  milliseconds?: number,
+): Date {
+  if (!time) return edge === 'from' ? startOfDay(day) : endOfDay(day)
+
+  const result = new Date(day)
+  result.setHours(time.getHours(), time.getMinutes(), time.getSeconds(), milliseconds ?? time.getMilliseconds())
+  return result
+}
+
+export function matchesTime(
+  date: Date, h: number, m: number, s: number, showSeconds: boolean,
+): boolean {
+  return date.getHours() === h && date.getMinutes() === m &&
+    (!showSeconds || date.getSeconds() === s)
 }
 
 export function parseDate(masked: string, schema: FormatSchema): Date | undefined {

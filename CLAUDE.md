@@ -12,7 +12,7 @@ npm run test:coverage  # vitest --coverage
 npm run test:e2e       # playwright component tests
 npm run size           # bundle size check (size-limit)
 npm -w docs run dev    # docs site (Next.js)
-npm run release        # build + changeset publish + git tag
+npm run release        # verify CI, publish to npm, push tag and create GitHub Release
 ```
 
 ## Architecture
@@ -77,11 +77,5 @@ Use one version tag for both languages. GitHub Release titles are English. Relea
 Описание изменений для CHANGELOG.
 ```
 
-1. Пользователь сам запускает финальные команды:
-
-   ```bash
-   npm run cs:version   # применяет changeset → обновляет package.json и CHANGELOG.md
-   npm run release      # build + publish на npm
-   ```
-
-Имя файла — любой slug, например `fix-timezone-noon.md`. Файл удаляется автоматически после `cs:version`.
+4. Для подготовки версии запустить `npm run cs:version`. Changesets удалит файл и обновит `package.json` и `CHANGELOG.md`. Синхронизировать версию в `package-lock.json` и добавить перевод в `CHANGELOG.ru.md`.
+5. После успешного CI на релизном коммите в `main` мейнтейнер запускает `npm run release` из этого коммита с чистым рабочим деревом. Команда публикует пакет в npm, отправляет тег в `origin` и создаёт GitHub Release из обоих changelog. Нужен доступ к публикации в npm и запись в GitHub через Git credential helper, `GH_TOKEN` или `GITHUB_TOKEN`.

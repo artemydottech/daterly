@@ -68,6 +68,23 @@ test.describe('DateRangePicker', () => {
     await expect(component.getByTestId('result')).not.toHaveText('none')
   })
 
+  test('selects a whole day with Enter', async ({ mount }) => {
+    const component = await mount(
+      <DateRangePicker
+        fromDate={new Date(2026, 11, 1)}
+        toDate={new Date(2026, 11, 31)}
+        showTime
+        fullDay
+      />,
+    )
+    const input = component.getByRole('combobox')
+    await input.click()
+    const day = component.getByRole('button', { name: /\b2 декабря 2026/ })
+    await day.press('Enter')
+    await day.press('Enter')
+    await expect(input).toHaveValue('02.12.2026 00:00:00 — 02.12.2026 23:59:59')
+  })
+
   test('is disabled — input is not interactive', async ({ mount }) => {
     const component = await mount(<DateRangePicker disabled />)
     await expect(component.getByRole('combobox')).toBeDisabled()
