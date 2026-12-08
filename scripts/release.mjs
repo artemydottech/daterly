@@ -56,10 +56,8 @@ async function release() {
   const body = [
     '## English',
     notes('CHANGELOG.md'),
-    'CI passed for the release commit.',
     '## Русский',
     notes('CHANGELOG.ru.md'),
-    'CI для релизного коммита прошёл.',
   ].join('\n\n')
 
   const token = githubToken()

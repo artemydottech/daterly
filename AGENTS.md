@@ -131,5 +131,6 @@ Docs live in `docs/` (Fumadocs, App Router). Content: `docs/content/docs/**` —
 
 - English is primary. Public Markdown documentation uses English in `README.md`, `CONTRIBUTING.md`, and `CHANGELOG.md`, with separate Russian counterparts named `README.ru.md`, `CONTRIBUTING.ru.md`, and `CHANGELOG.ru.md`. Keep language links and both translations synchronized.
 - Write changesets in English. Before publishing, update `CHANGELOG.ru.md` for the same version as `CHANGELOG.md`.
-- Use one version tag for both languages. GitHub Release titles are English; descriptions contain `English` first, then `Русский`, with equivalent changes, migration instructions, and validation results.
+- Before choosing a version bump, settle the public API and default behavior against the original use case and the last published version. Group related changes while the release is unpublished.
+- Use one version tag for both languages. GitHub Release titles are English. Descriptions list user-facing changes in `English` first, then `Русский`. Include migration steps when users need to act. Leave routine CI status to GitHub Checks.
 - Publish the tag and GitHub Release only after CI succeeds on the release commit. Documentation updates do not justify moving an existing release tag.

@@ -54,7 +54,7 @@ Releases use [Changesets](https://github.com/changesets/changesets).
 
 English is the primary documentation language. Public Markdown files have separate `.ru.md` translations; site content uses English `*.mdx` and Russian `*.ru.mdx`. Keep both translations synchronized. Write changesets in English and update `CHANGELOG.ru.md` for the same version before publishing.
 
-Use one version tag for both languages. GitHub Release titles are English. Release descriptions contain `English` first and `Русский` second, with equivalent changes, migration instructions, and validation results. Publish a tag and GitHub Release only after CI passes on that commit. Do not move an existing release tag for documentation updates.
+Use one version tag for both languages. GitHub Release titles are English. Release descriptions list user-facing changes in `English` first and `Русский` second. Include migration steps when users need to act. Leave routine CI status to GitHub Checks. Publish a tag and GitHub Release only after CI passes on that commit. Do not move an existing release tag for documentation updates.
 
 **ВАЖНО: не запускать `npm run changeset` интерактивно.** Пользователь однажды случайно выбрал `minor` вместо `patch` и версия ушла в 0.4.0 вместо 0.3.1.
 
@@ -62,7 +62,7 @@ Use one version tag for both languages. GitHub Release titles are English. Relea
 
 Когда пользователь говорит "готовим релиз" или "сделай changeset":
 
-1. Посмотреть что изменилось: `git log <last-tag>..HEAD --oneline`
+1. Сверить изменения с последней опубликованной версией через `git log <last-tag>..HEAD --oneline`. Проверить исходный пользовательский сценарий и определить, должно ли поведение работать по умолчанию или включаться пропом. Объединить связанные изменения, пока версия ещё не опубликована.
 2. Определить тип бампа:
    - `patch` — bug fix, стили, внутренний рефакторинг
    - `minor` — новый проп/фича, обратно совместимое изменение API
