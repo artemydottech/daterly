@@ -160,12 +160,7 @@ const randomDate = (): { full: string; iso: string } => {
   return { full: dd + mm + yyyy, iso: `${yyyy}-${mm}-${dd}T00:00:00.000Z` };
 };
 
-export default function Landing({
-  initialLang = 'en',
-}: {
-  initialLang?: Lang;
-}) {
-  const [lang, setLang] = useState<Lang>(initialLang);
+export default function Landing({ lang }: { lang: Lang }) {
   const [n, setN] = useState(0);
   const [date, setDate] = useState({
     full: '12052026',
@@ -273,25 +268,27 @@ export default function Landing({
               npm
             </a>
             <div className={styles.langSwitch}>
-              <button
+              <Link
+                href="/en"
+                aria-current={lang === 'en' ? 'page' : undefined}
                 className={
                   lang === 'en' ? styles.langBtnActive : styles.langBtn
                 }
-                onClick={() => setLang('en')}
               >
                 EN
-              </button>
+              </Link>
               <span className={styles.langDot} aria-hidden>
                 ·
               </span>
-              <button
+              <Link
+                href="/ru"
+                aria-current={lang === 'ru' ? 'page' : undefined}
                 className={
                   lang === 'ru' ? styles.langBtnActive : styles.langBtn
                 }
-                onClick={() => setLang('ru')}
               >
                 RU
-              </button>
+              </Link>
             </div>
             <button
               type="button"

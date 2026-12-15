@@ -88,7 +88,7 @@ export default async function HomePage(props: PageProps<'/[lang]'>) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Landing initialLang={key} />
+      <Landing lang={key} />
     </>
   )
 }
