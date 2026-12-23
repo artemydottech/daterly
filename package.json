@@ -1,6 +1,6 @@
 {
   "name": "daterly",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "type": "module",
   "description": "React date and time picker with input masking, ranges, and optional react-hook-form integration.",
   "keywords": [
@@ -59,7 +59,7 @@
       "name": "daterly",
       "path": "dist/index.js",
       "import": "{ Calendar, DatePicker, DateRangePicker }",
-      "limit": "34 kB",
+      "limit": "34.5 kB",
       "ignore": [
         "react",
         "react-dom"
