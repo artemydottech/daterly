@@ -2,6 +2,12 @@
 
 **English** | [Русский](CHANGELOG.ru.md)
 
+## 3.0.2
+
+### Patch Changes
+
+- Close the calendar in `DateRangePicker` and `RHFDateRangePicker` on Escape or when focus leaves the picker, including when using `usePortal`. Escape returns focus to the input without changing the entered range. ArrowDown moves focus from the input into the calendar.
+
 ## 3.0.1
 
 ### Patch Changes

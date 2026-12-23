@@ -42,6 +42,65 @@ test.describe('DateRangePicker', () => {
     await expect(component.getByRole('dialog')).toBeVisible()
   })
 
+  for (const usePortal of [false, true]) {
+    test.describe(`keyboard dismissal (usePortal=${usePortal})`, () => {
+      test.use({ viewport: { width: 390, height: 844 } })
+
+      test('Escape preserves a typed range and returns focus from the calendar', async ({ mount, page }) => {
+        await mount(
+          <div>
+            <DateRangePicker usePortal={usePortal} />
+            <input aria-label="Время" />
+          </div>,
+        )
+        const input = page.getByRole('combobox')
+        const dialog = page.getByRole('dialog')
+        await input.click()
+        await input.pressSequentially('2212202601122026')
+        await input.press('Enter')
+        await expect(dialog).toBeVisible()
+        await input.press('Escape')
+        await expect(dialog).toBeHidden()
+        await expect(input).toHaveValue('22.12.2026 — 01.12.2026')
+        await expect(input).toBeFocused()
+
+        await input.click()
+        await expect(dialog).toBeVisible()
+        await input.press('Escape')
+        await input.press('ArrowDown')
+        await expect(dialog.locator('[role=gridcell] button:focus')).toHaveCount(1)
+        await expect(dialog).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(input).toBeFocused()
+        await expect(input).toHaveAttribute('aria-expanded', 'false')
+      })
+
+      test('Tab closes only after focus leaves the picker', async ({ mount, page }) => {
+        await mount(
+          <div>
+            <DateRangePicker usePortal={usePortal} />
+            <input aria-label="Время" />
+          </div>,
+        )
+        const input = page.getByRole('combobox')
+        const next = page.getByLabel('Время', { exact: true })
+        const dialog = page.getByRole('dialog')
+        await input.click()
+        await input.pressSequentially('2212202601122026')
+        await input.press('Enter')
+        await expect(dialog).toBeVisible()
+        for (let i = 0; i < 10; i++) {
+          await page.keyboard.press('Tab')
+          if (await next.evaluate(el => el === document.activeElement)) break
+          await expect(dialog).toBeVisible()
+        }
+        await expect(next).toBeFocused()
+        await expect(dialog).toBeHidden()
+        await expect(input).toHaveValue('22.12.2026 — 01.12.2026')
+      })
+    })
+  }
+
   test('closes calendar on outside click', async ({ mount, page }) => {
     const component = await mount(
       <div>

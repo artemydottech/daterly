@@ -197,7 +197,7 @@ export function DateRangePicker({
     setAnchorDate(undefined);
     setHoveredDate(undefined);
   }, []);
-  useClickOutside(containerRef, close, usePortal ? [popoverRef] : []);
+  useClickOutside(containerRef, close, [popoverRef], open);
 
   // Sync inputValue when value changes externally (e.g. form reset)
   useEffect(() => {
@@ -420,6 +420,18 @@ export function DateRangePicker({
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setOpen(true);
+      requestAnimationFrame(() => {
+        const dialog = popoverRef.current;
+        if (!dialog || document.activeElement !== inputRef.current) return;
+        const day = dialog.querySelector<HTMLButtonElement>('button[tabindex="0"]:enabled');
+        const target = day ?? dialog.querySelector<HTMLButtonElement>('button:enabled:not([aria-disabled="true"])');
+        target?.focus();
+      });
+      return;
+    }
     const input = e.currentTarget;
     const pos = input.selectionStart ?? 0;
     const selectionEnd = input.selectionEnd ?? pos;
@@ -496,6 +508,13 @@ export function DateRangePicker({
   return (
     <div
       ref={containerRef}
+      onKeyDown={(event) => {
+        if (!open || event.key !== 'Escape' || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        inputRef.current?.focus();
+        close();
+      }}
       className={[
         'daterly',
         'daterly-range',
@@ -519,7 +538,11 @@ export function DateRangePicker({
             ? true
             : undefined
         }
-        onClick={() => interactive && inputRef.current?.focus()}
+        onClick={() => {
+          if (!interactive) return;
+          inputRef.current?.focus();
+          setOpen(true);
+        }}
       >
         {resolvedIcon && iconPosition === 'start' && (
           <span className="daterly__icon daterly__icon--start">
